@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+
+<html lang="id">
+
+<head>
+
+<meta charset="UTF-8">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>BARAJU | Official Business Profile</title>
+
+<style>
+
+* { box-sizing: border-box; }
+
+body {
+
+  margin: 0;
+
+  font-family: Arial, sans-serif;
+
+  background: #f7f5f0;
+
+  color: #242424;
+
+}
+
+header {
+
+  background: #20251f;
+
+  color: white;
+
+  padding: 25px 8%;
+
+  display: flex;
+
+  justify-content: space-between;
+
+  align-items: center;
+
+}
+
+.logo {
+
+  font-size: 27px;
+
+  font-weight: bold;
+
+  letter-spacing: 4px;
+
+}
+
+nav a {
+
+  color: white;
+
+  text-decoration: none;
+
+  margin-left: 20px;
+
+}
+
+.hero {
+
+  padding: 100px 8%;
+
+  background: #343b31;
+
+  color: white;
+
+  text-align: center;
+
+}
+
+.hero h1 {
+
+  font-size: 48px;
+
+  letter-spacing: 5px;
+
+}
+
+.hero p {
+
+  font-size: 18px;
+
+  color: #ddd;
+
+}
+
+section {
+
+  padding: 55px 8%;
+
+}
+
+h2 {
+
+  margin-bottom: 25px;
+
+}
+
+.menu {
+
+  display: grid;
+
+  grid-template-columns: repeat(auto-fit,minmax(200px,1fr));
+
+  gap: 20px;
+
+}
+
+.card {
+
+  background: white;
+
+  padding: 25px;
+
+  border-radius: 12px;
+
+  box-shadow: 0 3px 12px #00000010;
+
+}
+
+.price {
+
+  color: #a16b32;
+
+  font-weight: bold;
+
+}
+
+footer {
+
+  background: #20251f;
+
+  color: white;
+
+  text-align: center;
+
+  padding: 30px;
+
+}
+
+.edit-panel {
+
+  position: fixed;
+
+  bottom: 15px;
+
+  right: 15px;
+
+  display: flex;
+
+  gap: 8px;
+
+  z-index: 10;
+
+}
+
+button {
+
+  border: none;
+
+  border-radius: 8px;
+
+  padding: 12px 16px;
+
+  cursor: pointer;
+
+  background: #a16b32;
+
+  color: white;
+
+}
+
+[contenteditable="true"] {
+
+  outline: 2px dashed #d49b53;
+
+  outline-offset: 4px;
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<header>
+
+  <div class="logo">BARAJU.</div>
+
+  <nav>
+
+    <a href="#about">About</a>
+
+    <a href="#menu">Menu</a>
+
+    <a href="#contact">Contact</a>
+
+  </nav>
+
+</header>
+
+<div class="hero">
+
+  <h1>BARAJU</h1>
+
+  <p>Good Food. Great Experience.</p>
+
+  <p>Japanese Inspired Hotplate Dining</p>
+
+</div>
+
+<section id="about">
+
+  <h2>About Us</h2>
+
+  <p data-edit>
+
+    BARAJU adalah brand kuliner yang menghadirkan
+
+    pengalaman menikmati hidangan hotplate dengan
+
+    cita rasa lezat, kualitas terbaik, dan harga terjangkau.
+
+  </p>
+
+</section>
+
+<section id="menu">
+
+  <h2>Our Signature Menu</h2>
+
+  <div class="menu">
+
+    <div class="card">
+
+      <h3 data-edit>Beef Hotplate</h3>
+
+      <p data-edit>Daging sapi dengan saus spesial.</p>
+
+      <p class="price" data-edit>Rp45.000</p>
+
+    </div>
+
+    <div class="card">
+
+      <h3 data-edit>Chicken Hotplate</h3>
+
+      <p data-edit>Ayam juicy dengan bumbu pilihan.</p>
+
+      <p class="price" data-edit>Rp35.000</p>
+
+    </div>
+
+    <div class="card">
+
+      <h3 data-edit>Special Rice</h3>
+
+      <p data-edit>Nasi spesial dengan topping pilihan.</p>
+
+      <p class="price" data-edit>Rp30.000</p>
+
+    </div>
+
+  </div>
+
+</section>
+
+<section id="contact">
+
+  <h2>Find Us</h2>
+
+  <p data-edit>Lokasi: Pekanbaru, Riau</p>
+
+  <p data-edit>Instagram: @madebybaraju</p>
+
+  <p data-edit>TikTok: @madebybaraju</p>
+
+  <a href="https://wa.me/6281234567890"
+
+     style="color:#a16b32">
+
+     Contact via WhatsApp
+
+  </a>
+
+</section>
+
+<footer>
+
+  <p>© 2026 BARAJU. All Rights Reserved.</p>
+
+</footer>
+
+<div class="edit-panel">
+
+  <button onclick="toggleEdit()">Edit Website</button>
+
+  <button onclick="saveData()">Save</button>
+
+</div>
+
+<script>
+
+let editing = false;
+
+function toggleEdit() {
+
+  editing = !editing;
+
+  document.querySelectorAll("[data-edit]").forEach(el => {
+
+    el.contentEditable = editing;
+
+  });
+
+  alert(editing
+
+    ? "Mode edit aktif. Silakan ubah tulisan."
+
+    : "Mode edit dimatikan.");
+
+}
+
+function saveData() {
+
+  const data = [];
+
+  document.querySelectorAll("[data-edit]").forEach(el => {
+
+    data.push(el.innerHTML);
+
+  });
+
+  localStorage.setItem("barajuData", JSON.stringify(data));
+
+  alert("Perubahan berhasil disimpan di browser!");
+
+}
+
+window.onload = function() {
+
+  const saved = localStorage.getItem("barajuData");
+
+  if (saved) {
+
+    const data = JSON.parse(saved);
+
+    document.querySelectorAll("[data-edit]").forEach((el, i) => {
+
+      if (data[i] !== undefined) el.innerHTML = data[i];
+
+    });
+
+  }
+
+};
+
+</script>
+
+</body>
+
+</html>
