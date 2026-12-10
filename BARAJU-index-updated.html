@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="BARAJU — Japanese Inspired Hotplate Dining in Pekanbaru, Riau. Good Food. Great Experience.">
+  <meta name="theme-color" content="#f5f1e8">
+  <title>BARAJU | Good Food. Great Experience.</title>
+  <style>
+    :root {
+      --cream: #f5f1e8;
+      --paper: #fffdf8;
+      --ink: #242a24;
+      --green: #263b31;
+      --muted: #77766e;
+      --terra: #b66f4d;
+      --line: #ded8cb;
+      --wood: #c49a70;
+      --shadow: 0 18px 50px rgba(37, 43, 35, .09);
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0; background: var(--cream); color: var(--ink);
+      font-family: Inter, "Segoe UI", Arial, sans-serif; line-height: 1.6;
+    }
+    a { color: inherit; text-decoration: none; }
+    button { font: inherit; }
+    .wrap { width: min(1120px, calc(100% - 44px)); margin: auto; }
+    .topline { height: 5px; background: var(--terra); }
+    header {
+      position: sticky; top: 0; z-index: 20; background: rgba(245,241,232,.94);
+      backdrop-filter: blur(12px); border-bottom: 1px solid rgba(222,216,203,.8);
+    }
+    .nav { min-height: 76px; display: flex; align-items: center; justify-content: space-between; gap: 24px; }
+    .brand { font-family: Georgia, serif; font-size: 29px; font-weight: 700; letter-spacing: .16em; color: var(--green); }
+    .brand small { display: block; margin-top: -7px; font: 8px/1.4 Arial,sans-serif; letter-spacing: .28em; color: var(--muted); text-align: center; }
+    .brand-logo { width: 145px; height: 55px; object-fit: contain; display: block; }
+    nav { display: flex; align-items: center; gap: 30px; font-size: 13px; color: #55594f; }
+    nav a:hover { color: var(--terra); }
+    .nav-cta, .btn {
+      display: inline-flex; align-items: center; justify-content: center; border: 1px solid var(--green);
+      background: var(--green); color: white; padding: 12px 19px; border-radius: 2px;
+      font-size: 12px; letter-spacing: .08em; transition: .2s;
+    }
+    .nav-cta:hover, .btn:hover { background: var(--terra); border-color: var(--terra); }
+    .menu-toggle { display: none; background: none; border: 0; color: var(--green); font-size: 25px; }
+    .hero { padding: 72px 0 78px; }
+    .hero-grid { display: grid; grid-template-columns: 1.02fr .98fr; align-items: center; gap: 54px; }
+    .eyebrow { color: var(--terra); font-size: 10px; letter-spacing: .25em; text-transform: uppercase; font-weight: 700; }
+    h1, h2, h3, p { margin-top: 0; }
+    h1 { font: 500 clamp(48px, 6.5vw, 82px)/.99 Georgia, serif; letter-spacing: -.045em; color: var(--green); margin: 18px 0 22px; }
+    h1 em { color: var(--terra); font-weight: 400; }
+    .hero-copy { max-width: 490px; color: var(--muted); font-size: 15px; }
+    .hero-actions { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 29px; }
+    .btn-outline { background: transparent; color: var(--green); }
+    .btn-outline:hover { color: white; }
+    .hero-note { margin-top: 38px; color: var(--muted); font-size: 10px; letter-spacing: .16em; text-transform: uppercase; }
+    .hero-art { min-height: 440px; position: relative; display: grid; place-items: center; }
+    .art-back { position: absolute; inset: 12px 18px 12px 48px; background: #e7ddca; border-radius: 48% 48% 4px 4px; }
+    .food-card {
+      position: relative; width: min(390px, 90%); aspect-ratio: 1 / 1.08; border: 10px solid var(--paper);
+      border-radius: 48% 48% 5px 5px; box-shadow: var(--shadow); overflow: hidden;
+      background: radial-gradient(ellipse at 50% 54%, #d8a45f 0 18%, #75472e 19% 25%, #e8c58f 26% 39%, #52634b 40% 45%, #d7c2a0 46% 63%, #b5a184 64% 100%);
+      display: grid; place-items: center;
+    }
+    .food-card::before { content:""; position:absolute; width:66%; aspect-ratio:1; border-radius:50%; background: radial-gradient(circle at 35% 35%,#fff0c8,#c17c3d 52%,#553a2b 70%); box-shadow: 0 10px 25px #4c352c66; }
+    .food-card::after { content:"B"; position:absolute; font: italic 110px Georgia,serif; color:#fff9e9; text-shadow:0 3px 18px #38251d88; opacity:.85; }
+    .stamp { position: absolute; right: 0; bottom: 24px; background: var(--green); color: white; padding: 17px 20px; font: 13px Georgia,serif; letter-spacing: .08em; }
+    section { padding: 86px 0; }
+    .section-head { max-width: 650px; margin-bottom: 38px; }
+    h2 { font: 500 clamp(36px, 4.5vw, 54px)/1.05 Georgia,serif; color: var(--green); letter-spacing: -.035em; margin: 12px 0 16px; }
+    .section-head p, .about-copy { color: var(--muted); font-size: 14px; }
+    .about { background: var(--paper); }
+    .about-grid { display: grid; grid-template-columns: .8fr 1.2fr; gap: 75px; align-items: center; }
+    .about-mark { min-height: 290px; display: grid; place-items: center; background: var(--green); color: var(--cream); position: relative; overflow: hidden; }
+    .about-mark::before, .about-mark::after { content:""; position:absolute; border:1px solid #ffffff35; border-radius:50%; width:240px; height:240px; }
+    .about-mark::after { width:310px; height:310px; }
+    .about-mark span { z-index:1; font: 66px Georgia,serif; letter-spacing:.14em; }
+    .about-copy p { margin-bottom: 14px; }
+    .menu-section { background: #eee8dc; }
+    .menu-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+    .menu-card { background: var(--paper); box-shadow: 0 8px 30px #3933260b; }
+    .menu-photo { height: 205px; display:grid; place-items:center; font-size:64px; background:linear-gradient(135deg,#d7c5a7,#eee2cc); }
+    .menu-card:nth-child(2) .menu-photo { background:linear-gradient(135deg,#c4c7a9,#eee2cc); }
+    .menu-card:nth-child(3) .menu-photo { background:linear-gradient(135deg,#d9b38f,#f0e2ca); }
+
+    .menu-photo { overflow: hidden; }
+    .menu-photo img { width:100%; height:100%; object-fit:cover; display:block; }
+    .menu-loading, .menu-error, .menu-empty { grid-column:1/-1; color:var(--muted); font-size:14px; padding:24px; text-align:center; }
+
+    /* BARAJU MENU CATEGORIES */
+    .menu-categories { display:flex; justify-content:center; align-items:center; flex-wrap:wrap; gap:12px; margin:30px 0 35px; }
+    .menu-category-btn { padding:11px 22px; border:1px solid var(--line); background:var(--paper); color:var(--green); font-size:12px; letter-spacing:.08em; cursor:pointer; transition:.25s; }
+    .menu-category-btn:hover, .menu-category-btn.active { background:var(--green); border-color:var(--green); color:white; }
+    .menu-category-content { scroll-margin-top:110px; }
+    .menu-category-title { font:500 30px Georgia,serif; color:var(--green); margin:35px 0 20px; }
+    .menu-category-content[hidden] { display:none; }
+
+    .menu-info { padding: 22px; }
+    .menu-info h3 { font: 22px Georgia,serif; color:var(--green); margin-bottom:7px; }
+    .menu-info p { color:var(--muted); font-size:12px; min-height:38px; margin-bottom:16px; }
+    .price { color:var(--terra); font-weight:700; font-size:14px; }
+    .gallery-grid { display:grid; grid-template-columns:1.2fr .8fr .8fr; gap:14px; }
+    .gallery-tile { min-height:220px; background:linear-gradient(145deg,#c6a17a,#e8d8bf); display:grid; place-items:center; font-size:48px; }
+    .gallery-tile:nth-child(2) { background:linear-gradient(145deg,#68745d,#c6c8a9); }
+    .gallery-tile:nth-child(3) { background:linear-gradient(145deg,#b96f4d,#e3b58c); }
+    .gallery-caption { color:var(--muted); font-size:11px; margin-top:13px; }
+    .contact { background:var(--green); color:var(--cream); }
+    .contact h2 { color:var(--cream); }
+    .contact .eyebrow { color:#d6a17d; }
+    .contact-grid { display:grid; grid-template-columns:1fr 1fr; gap:50px; align-items:center; }
+    .contact p { color:#d2d5cd; font-size:14px; }
+    .contact-links { display:grid; gap:12px; }
+    .contact-link { padding:16px 18px; border:1px solid #ffffff35; display:flex; justify-content:space-between; gap:20px; font-size:13px; }
+    .contact-link:hover { background:#ffffff12; }
+    footer { padding:25px 0; background:#1d2d25; color:#aeb8ae; font-size:11px; }
+    .footer-inner { display:flex; justify-content:space-between; gap:20px; flex-wrap:wrap; }
+@media (max-width: 760px) {
+      .wrap { width:min(100% - 32px, 560px); }
+      .nav { min-height:68px; }
+      .menu-toggle { display:block; }
+      nav { display:none; position:absolute; top:68px; left:0; right:0; padding:20px 24px; background:var(--cream); border-bottom:1px solid var(--line); flex-direction:column; align-items:flex-start; gap:18px; }
+      nav.open { display:flex; }
+      .nav-cta { display:none; }
+      .hero { padding:52px 0 60px; }
+      .hero-grid, .about-grid, .contact-grid { grid-template-columns:1fr; gap:35px; }
+      .hero-art { min-height:340px; }
+      .food-card { width:290px; }
+      section { padding:65px 0; }
+      .about-grid { gap:28px; }
+      .about-mark { min-height:220px; }
+      .menu-grid { grid-template-columns:1fr; }
+      .menu-categories { gap:8px; }
+      .menu-category-btn { padding:10px 14px; font-size:11px; }
+      .menu-photo { height:190px; }
+      .gallery-grid { grid-template-columns:1fr 1fr; }
+      .gallery-tile:first-child { grid-column:span 2; }
+      .contact-grid { gap:25px; }
+}
+  </style>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+  <div class="topline"></div>
+  <header>
+    <div class="wrap nav">
+      <a class="brand" href="#home" aria-label="BARAJU Home"><img src="logo-baraju.PNG" alt="BARAJU" class="brand-logo"></a>
+      <button class="menu-toggle" aria-label="Buka navigasi" onclick="document.querySelector('nav').classList.toggle('open')">☰</button>
+      <nav>
+        <a href="#home">Home</a><a href="#about">About</a><a href="#menu">Our Menu</a><a href="#gallery">Gallery</a><a href="#contact">Contact</a>
+      </nav>
+      <a class="nav-cta" href="#contact">GET IN TOUCH ↗</a>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero" id="home">
+      <div class="wrap hero-grid">
+        <div>
+          <div class="eyebrow">A little taste of Japan</div>
+          <h1>Good Food.<br><em>Great</em> Experience.</h1>
+          <p class="hero-copy">Nikmati pengalaman bersantap yang hangat dengan sajian hotplate terinspirasi dari cita rasa Jepang. Dibuat untuk momen sederhana yang terasa istimewa.</p>
+          <div class="hero-actions"><a class="btn" href="#menu">EXPLORE OUR MENU</a><a class="btn btn-outline" href="#about">OUR STORY</a></div>
+          <div class="hero-note">Japanese inspired · Made with care · Pekanbaru</div>
+        </div>
+        <div class="hero-art" aria-label="Ilustrasi sajian hotplate BARAJU">
+          <div class="art-back"></div><div class="food-card"></div><div class="stamp">MADE FOR<br>GOOD MOMENTS</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="about" id="about">
+      <div class="wrap about-grid">
+        <div class="about-mark"><span>B.</span></div>
+        <div>
+          <div class="eyebrow">The story behind the plate</div>
+          <h2>More than a meal,<br>a good experience.</h2>
+          <div class="about-copy">
+            <p>BARAJU hadir dengan semangat menghadirkan pengalaman makan yang nyaman, praktis, dan berkesan. Terinspirasi dari gaya hidangan hotplate Jepang, kami percaya makanan yang baik selalu punya cara untuk mempertemukan orang dan menciptakan cerita.</p>
+            <p>Dengan perhatian pada rasa, penyajian, dan suasana, BARAJU ingin menjadi tempat untuk menikmati momen bersama—mulai dari makan siang singkat hingga waktu santai bersama orang terdekat.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="menu-section" id="menu">
+      <div class="wrap">
+        <div class="section-head">
+          <div class="eyebrow">Made to satisfy</div>
+          <h2>Our Signature Menu</h2>
+          <p>Temukan pilihan hidangan favorit BARAJU. Pilih kategori menu sesuai selera kamu.</p>
+        </div>
+
+        <div class="menu-categories" role="tablist" aria-label="Kategori menu BARAJU">
+          <button type="button" class="menu-category-btn active" data-category="main-course" role="tab" aria-selected="true">Main Course</button>
+          <button type="button" class="menu-category-btn" data-category="side-dish" role="tab" aria-selected="false">Side Dish</button>
+          <button type="button" class="menu-category-btn" data-category="drink" role="tab" aria-selected="false">Drink</button>
+        </div>
+
+        <div id="menu-main-course" class="menu-category-content" role="tabpanel">
+          <h3 class="menu-category-title">Main Course</h3>
+          <div class="menu-grid" id="grid-main-course"><p class="menu-loading">Memuat menu BARAJU...</p></div>
+        </div>
+        <div id="menu-side-dish" class="menu-category-content" role="tabpanel" hidden>
+          <h3 class="menu-category-title">Side Dish</h3>
+          <div class="menu-grid" id="grid-side-dish"><p class="menu-loading">Memuat menu BARAJU...</p></div>
+        </div>
+        <div id="menu-drink" class="menu-category-content" role="tabpanel" hidden>
+          <h3 class="menu-category-title">Drink</h3>
+          <div class="menu-grid" id="grid-drink"><p class="menu-loading">Memuat menu BARAJU...</p></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="gallery">
+      <div class="wrap">
+        <div class="section-head">
+          <div class="eyebrow">A closer look</div><h2>Moments at BARAJU</h2>
+          <p>Ruang untuk cerita, sajian, dan momen yang ingin dibagikan. Ganti panel ilustrasi ini dengan foto asli makanan dan outlet saat sudah tersedia.</p>
+        </div>
+        <div class="gallery-grid"><div class="gallery-tile">🍽️</div><div class="gallery-tile">🥢</div><div class="gallery-tile">🍃</div></div>
+        <div class="gallery-caption">BARAJU · Japanese Inspired Hotplate Dining · Pekanbaru, Riau</div>
+      </div>
+    </section>
+
+    <section class="contact" id="contact">
+      <div class="wrap contact-grid">
+        <div>
+          <div class="eyebrow">Let's connect</div>
+          <h2>Good things<br>are better shared.</h2>
+          <p>Ikuti perjalanan BARAJU dan hubungi kami untuk informasi menu, kolaborasi, maupun pertanyaan lainnya.</p>
+          <p>📍 Pekanbaru, Riau, Indonesia</p>
+        </div>
+        <div class="contact-links">
+          <a class="contact-link" href="https://www.instagram.com/madebybaraju/" target="_blank" rel="noopener"><span>Instagram · @madebybaraju</span><span>↗</span></a>
+          <a class="contact-link" href="https://www.tiktok.com/@madebybaraju" target="_blank" rel="noopener"><span>TikTok · @madebybaraju</span><span>↗</span></a>
+          <a class="contact-link" href="https://wa.link/kyce3k" target="_blank" rel="noopener"><span>WhatsApp · Contact us</span><span>↗</span></a>
+          <div class="contact-link"><span>Location · Pekanbaru, Riau</span><span>✦</span></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer><div class="wrap footer-inner"><span>© <span id="year"></span> BARAJU. All rights reserved.</span><span>GOOD FOOD. GREAT EXPERIENCE.</span></div></footer>
+<script>
+    document.getElementById("year").textContent = new Date().getFullYear();
+</script>
+
+  <script>
+    // Konfigurasi menggunakan publishable/anon key yang sama dengan Admin Dashboard.
+    // Keamanan akses data tetap diatur melalui Row Level Security (RLS) Supabase.
+    const BARAJU_SUPABASE_URL = "https://tffojnyhdsqpcvfhgypj.supabase.co";
+    const BARAJU_SUPABASE_KEY = "sb_publishable_0jzaXfHLl6wfqSBHPJMoug_YOgQ4DHK";
+
+    const MENU_CATEGORY_IDS = {
+      "Main Course": "grid-main-course",
+      "Side Dish": "grid-side-dish",
+      "Drink": "grid-drink"
+    };
+
+    function setupMenuCategoryButtons() {
+      const buttons = document.querySelectorAll(".menu-category-btn");
+      buttons.forEach((button) => {
+        button.addEventListener("click", () => {
+          const selected = button.dataset.category;
+          buttons.forEach((item) => {
+            const active = item === button;
+            item.classList.toggle("active", active);
+            item.setAttribute("aria-selected", String(active));
+          });
+          document.querySelectorAll(".menu-category-content").forEach((panel) => {
+            panel.hidden = panel.id !== `menu-${selected}`;
+          });
+        });
+      });
+    }
+
+    async function loadPublicMenu() {
+      const grids = Object.values(MENU_CATEGORY_IDS)
+        .map((id) => document.getElementById(id))
+        .filter(Boolean);
+      if (grids.length !== 3) return;
+
+      try {
+        if (!window.supabase) throw new Error("Library Supabase belum termuat. Periksa koneksi internet.");
+        const db = window.supabase.createClient(BARAJU_SUPABASE_URL, BARAJU_SUPABASE_KEY);
+
+        const { data, error } = await db
+          .from("menus")
+          .select("id,name,description,price,image_url,is_active,category")
+          .eq("is_active", true)
+          .order("created_at", { ascending: true });
+
+        if (error) throw error;
+        grids.forEach((grid) => grid.replaceChildren());
+
+        const rupiah = new Intl.NumberFormat("id-ID", {
+          style: "currency", currency: "IDR", maximumFractionDigits: 0
+        });
+
+        (data || []).forEach((item) => {
+          const category = String(item.category || "").trim().toLowerCase();
+          const categoryKey = category === "main course" ? "Main Course"
+            : category === "side dish" ? "Side Dish"
+            : category === "drink" ? "Drink" : null;
+          if (!categoryKey) return;
+
+          const grid = document.getElementById(MENU_CATEGORY_IDS[categoryKey]);
+          if (!grid) return;
+
+          const card = document.createElement("article");
+          card.className = "menu-card";
+
+          const photo = document.createElement("div");
+          photo.className = "menu-photo";
+          if (item.image_url) {
+            const image = document.createElement("img");
+            image.src = item.image_url;
+            image.alt = item.name || "Menu BARAJU";
+            image.loading = "lazy";
+            image.onerror = () => { photo.replaceChildren(); photo.textContent = "🍽️"; };
+            photo.appendChild(image);
+          } else {
+            photo.textContent = "🍽️";
+          }
+
+          const info = document.createElement("div");
+          info.className = "menu-info";
+          const title = document.createElement("h3");
+          title.textContent = item.name || "Menu BARAJU";
+          const description = document.createElement("p");
+          description.textContent = item.description || "Sajian pilihan dari BARAJU.";
+          const price = document.createElement("div");
+          price.className = "price";
+          price.textContent = rupiah.format(Number(item.price) || 0);
+
+          info.append(title, description, price);
+          card.append(photo, info);
+          grid.appendChild(card);
+        });
+
+        Object.entries(MENU_CATEGORY_IDS).forEach(([category, id]) => {
+          const grid = document.getElementById(id);
+          if (grid.children.length === 0) {
+            const empty = document.createElement("p");
+            empty.className = "menu-empty";
+            empty.textContent = `Belum ada menu ${category} yang tersedia.`;
+            grid.appendChild(empty);
+          }
+        });
+      } catch (error) {
+        console.error("Gagal memuat menu BARAJU:", error);
+        grids.forEach((grid) => {
+          grid.replaceChildren();
+          const message = document.createElement("p");
+          message.className = "menu-error";
+          message.textContent = "Menu belum dapat dimuat. Periksa koneksi Supabase dan kolom category.";
+          grid.appendChild(message);
+        });
+      }
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+      setupMenuCategoryButtons();
+      loadPublicMenu();
+    });
+  </script>
+
+</body>
+</html>
