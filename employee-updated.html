@@ -1,0 +1,267 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Employee Dashboard | BARAJU</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f4f4f4;color:#222;font-family:Arial,sans-serif}
+header{background:#171717;color:white;padding:22px}
+header h2{margin:0;letter-spacing:3px}
+header p{font-size:12px;color:#bbb}
+main{max-width:650px;margin:auto;padding:20px}
+.top{display:flex;justify-content:space-between;align-items:center}
+button{padding:11px 15px;border:0;border-radius:8px;cursor:pointer}
+.logout{background:#991b1b;color:white}
+.panel{background:white;border-radius:14px;padding:20px;margin:16px 0}
+.clock{background:#171717;color:white}
+.clock h1{font-size:36px;margin:15px 0}
+.muted{color:#aaa;font-size:13px}
+table{width:100%;border-collapse:collapse;font-size:13px}
+td,th{padding:12px 6px;text-align:left;border-bottom:1px solid #eee}
+#message{color:#b91c1c;font-size:13px}
+.actions,.cameraActions{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.primary{background:#166534;color:white}
+.secondary{background:#e5e7eb;color:#111}
+button:disabled{opacity:.45;cursor:not-allowed}
+.cameraBox{margin-top:16px}
+video,#selfiePreview{display:block;width:100%;max-height:360px;object-fit:cover;border-radius:12px;background:#111;margin-top:10px}
+#attendanceHint{line-height:1.5}
+</style>
+</head>
+<body>
+<header>
+<h2>BARAJU</h2>
+<p>EMPLOYEE ATTENDANCE PORTAL</p>
+</header>
+
+<main>
+<div class="top">
+<div>
+<h2>My Dashboard</h2>
+<p id="welcome">Memuat akun...</p>
+</div>
+<button class="logout" id="logout">Logout</button>
+</div>
+
+<div id="message"></div>
+
+<section class="panel clock">
+<p class="muted">MY ATTENDANCE TODAY</p>
+<h1 id="status">Memuat...</h1>
+<p id="clockIn" class="muted">Clock In: -</p>
+<p id="clockOut" class="muted">Clock Out: -</p>
+<div class="actions">
+ <button id="clockInBtn" class="primary">Clock In</button>
+ <button id="clockOutBtn" class="secondary" disabled>Clock Out</button>
+</div>
+<p id="attendanceHint" class="muted">Izinkan akses lokasi dan kamera saat melakukan absensi.</p>
+<div id="cameraBox" class="cameraBox" hidden>
+ <video id="camera" autoplay playsinline></video>
+ <canvas id="snapshot" hidden></canvas>
+ <div class="cameraActions">
+  <button id="captureBtn" class="primary">Ambil Selfie</button>
+  <button id="confirmAttendanceBtn" class="primary" disabled>Konfirmasi Absensi</button>
+  <button id="cancelCameraBtn" class="secondary">Batal</button>
+ </div>
+ <img id="selfiePreview" alt="Pratinjau selfie" hidden>
+</div>
+</section>
+
+<section class="panel">
+<h3>Riwayat Absensi</h3>
+<table>
+<thead>
+<tr><th>Tanggal</th><th>Masuk</th><th>Pulang</th></tr>
+</thead>
+<tbody id="history">
+<tr><td colspan="3">Memuat data...</td></tr>
+</tbody>
+</table>
+</section>
+</main>
+
+<script>
+const SUPABASE_URL="https://tffojnyhdsqpcvfhgypj.supabase.co";
+const SUPABASE_KEY="sb_publishable_0jzaXfHLl6wfqSBHPJMoug_YOgQ4DHK";
+const STORAGE_BUCKET="baraju-attendance-selfies";
+const db=supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+
+const $=id=>document.getElementById(id);
+const esc=value=>String(value??"").replace(/[&<>"']/g,c=>({
+ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+}[c]));
+
+let currentUser=null;
+let cameraStream=null;
+let capturedBlob=null;
+let pendingKind=null;
+
+function today(){
+ const parts=new Intl.DateTimeFormat("en-CA",{
+  timeZone:"Asia/Jakarta",year:"numeric",month:"2-digit",day:"2-digit"
+ }).formatToParts(new Date());
+ const v=Object.fromEntries(parts.map(p=>[p.type,p.value]));
+ return `${v.year}-${v.month}-${v.day}`;
+}
+function time(value){
+ if(!value)return "-";
+ return new Date(value).toLocaleTimeString("id-ID",{
+  hour:"2-digit",minute:"2-digit",timeZone:"Asia/Jakarta"
+ });
+}
+function setMessage(message,isError=true){
+ $("message").textContent=message;
+ $("message").style.color=isError?"#b91c1c":"#166534";
+}
+function stopCamera(hide=true){
+ if(cameraStream) cameraStream.getTracks().forEach(track=>track.stop());
+ cameraStream=null;
+ if(hide) $("cameraBox").hidden=true;
+ $("camera").srcObject=null;
+}
+function refreshButtons(record){
+ const hasIn=!!record?.clock_in_at;
+ const hasOut=!!record?.clock_out_at;
+ $("clockInBtn").disabled=hasIn;
+ $("clockOutBtn").disabled=!hasIn||hasOut;
+}
+async function init(){
+ const {data:{session},error}=await db.auth.getSession();
+ if(error||!session){location.replace("login.html");return;}
+ const {data:profile,error:profileError}=await db.from("baraju_profiles")
+  .select("full_name,role,active").eq("id",session.user.id).maybeSingle();
+ if(profileError||!profile||!profile.active||profile.role!=="employee"){
+  await db.auth.signOut();location.replace("login.html");return;
+ }
+ currentUser=session.user;
+ $("welcome").textContent="Halo, "+profile.full_name;
+ await loadAttendance();
+}
+async function loadAttendance(){
+ const {data,error}=await db.from("baraju_attendance")
+  .select("attendance_date,clock_in_at,clock_out_at")
+  .eq("employee_id",currentUser.id)
+  .order("attendance_date",{ascending:false}).limit(30);
+ if(error){setMessage("Gagal memuat riwayat absensi: "+error.message);return;}
+ const records=data||[];
+ const current=records.find(r=>r.attendance_date===today());
+ $("status").textContent=!current?"Belum Absen":
+  !current.clock_out_at?"Sedang Bekerja":"Selesai Bekerja";
+ $("clockIn").textContent="Clock In: "+time(current?.clock_in_at);
+ $("clockOut").textContent="Clock Out: "+time(current?.clock_out_at);
+ $("history").innerHTML=records.map(r=>`
+  <tr><td>${esc(r.attendance_date)}</td><td>${esc(time(r.clock_in_at))}</td><td>${esc(time(r.clock_out_at))}</td></tr>
+ `).join("")||'<tr><td colspan="3">Belum ada riwayat.</td></tr>';
+ refreshButtons(current);
+}
+function getPosition(){
+ return new Promise((resolve,reject)=>{
+  if(!navigator.geolocation){reject(new Error("Browser tidak mendukung GPS."));return;}
+  navigator.geolocation.getCurrentPosition(
+   p=>resolve({lat:p.coords.latitude,lng:p.coords.longitude,accuracy:p.coords.accuracy}),
+   e=>reject(new Error(e.code===1?"Izin lokasi ditolak. Aktifkan izin lokasi browser.":e.code===2?"Lokasi tidak tersedia. Coba lagi di area terbuka.":"Permintaan lokasi melewati batas waktu.")),
+   {enableHighAccuracy:true,timeout:20000,maximumAge:0}
+  );
+ });
+}
+async function openCamera(){
+ capturedBlob=null;
+ $("selfiePreview").hidden=true;
+ $("cameraBox").hidden=false;
+ $("camera").hidden=false;
+ $("captureBtn").disabled=false;
+ $("confirmAttendanceBtn").disabled=true;
+ try{
+  cameraStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:"user"},audio:false});
+  $("camera").srcObject=cameraStream;
+ }catch(e){
+  stopCamera();
+  throw new Error("Kamera tidak dapat dibuka. Izinkan akses kamera dan pastikan situs dibuka melalui HTTPS.");
+ }
+}
+async function captureSelfie(){
+ const video=$("camera");
+ if(!video.videoWidth) throw new Error("Kamera belum siap. Tunggu beberapa detik lalu coba lagi.");
+ const canvas=$("snapshot");
+ const width=Math.min(video.videoWidth,960);
+ const height=Math.round(video.videoHeight*(width/video.videoWidth));
+ canvas.width=width;canvas.height=height;
+ canvas.getContext("2d").drawImage(video,0,0,width,height);
+ capturedBlob=await new Promise(resolve=>canvas.toBlob(resolve,"image/jpeg",0.78));
+ if(!capturedBlob) throw new Error("Gagal mengambil foto. Silakan ulangi.");
+ $("selfiePreview").src=URL.createObjectURL(capturedBlob);
+ $("selfiePreview").hidden=false;
+ stopCamera(false);
+ $("camera").hidden=true;
+ $("captureBtn").disabled=true;
+ $("confirmAttendanceBtn").disabled=false;
+ $("attendanceHint").textContent="Selfie siap. Tekan Konfirmasi Absensi untuk menyimpan.";
+}
+async function submitAttendance(kind){
+ if(!capturedBlob){setMessage("Ambil selfie terlebih dahulu.");return;}
+ const btn=kind==="in"?$("clockInBtn"):$("clockOutBtn");
+ btn.disabled=true;
+ try{
+  setMessage("Mengambil lokasi GPS...",false);
+  const position=await getPosition();
+  const now=new Date();
+  const date=today();
+  const path=`${currentUser.id}/${date}/${kind}-${now.getTime()}.jpg`;
+  setMessage("Mengunggah selfie...",false);
+  const {error:uploadError}=await db.storage.from(STORAGE_BUCKET)
+   .upload(path,capturedBlob,{contentType:"image/jpeg",upsert:false});
+  if(uploadError) throw uploadError;
+  const payload=kind==="in"
+   ? {employee_id:currentUser.id,attendance_date:date,clock_in_at:now.toISOString(),clock_in_lat:position.lat,clock_in_lng:position.lng,clock_in_selfie:path}
+   : {clock_out_at:now.toISOString(),clock_out_lat:position.lat,clock_out_lng:position.lng,clock_out_selfie:path};
+  let result;
+  if(kind==="in"){
+   result=await db.from("baraju_attendance").insert(payload);
+  }else{
+   result=await db.from("baraju_attendance").update(payload)
+    .eq("employee_id",currentUser.id).eq("attendance_date",date).not("clock_in_at","is",null).is("clock_out_at",null);
+  }
+  if(result.error){
+   await db.storage.from(STORAGE_BUCKET).remove([path]);
+   throw result.error;
+  }
+  capturedBlob=null;
+  $("selfiePreview").hidden=true;
+  $("attendanceHint").textContent=`GPS tercatat (akurasi perkiraan ±${Math.round(position.accuracy)} meter).`;
+  setMessage(kind==="in"?"Clock In berhasil disimpan.":"Clock Out berhasil disimpan.",false);
+  await loadAttendance();
+ }catch(e){
+  setMessage("Absensi gagal: "+(e.message||"Terjadi kesalahan."));
+  await loadAttendance();
+ }finally{
+  btn.disabled=false;
+ }
+}
+async function beginAttendance(kind){
+ pendingKind=kind;
+ capturedBlob=null;
+ $("confirmAttendanceBtn").disabled=true;
+ try{await openCamera();$("attendanceHint").textContent="Posisikan wajah di kamera, lalu tekan Ambil Selfie.";}
+ catch(e){setMessage(e.message);}
+}
+$("clockInBtn").addEventListener("click",()=>beginAttendance("in"));
+$("clockOutBtn").addEventListener("click",()=>beginAttendance("out"));
+$("captureBtn").addEventListener("click",async()=>{
+ try{await captureSelfie();}
+ catch(e){setMessage(e.message);}
+});
+$("confirmAttendanceBtn").addEventListener("click",()=>{
+ if(pendingKind) submitAttendance(pendingKind);
+});
+$("cancelCameraBtn").addEventListener("click",()=>{stopCamera();capturedBlob=null;pendingKind=null;$("camera").hidden=false;$("captureBtn").disabled=false;$("confirmAttendanceBtn").disabled=true;});
+$("logout").addEventListener("click",async()=>{
+ $("logout").disabled=true;stopCamera();await db.auth.signOut();location.replace("login.html");
+});
+init();
+</script>
+</body>
+</html>
