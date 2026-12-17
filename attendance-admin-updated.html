@@ -1,0 +1,323 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Admin Dashboard | BARAJU</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f4f4f4;color:#222;font-family:Arial,sans-serif}
+header{background:#171717;color:white;padding:22px}
+header h2{margin:0;letter-spacing:3px}
+header p{color:#bbb;font-size:12px}
+main{max-width:900px;margin:auto;padding:20px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px}
+button{border:0;border-radius:8px;padding:11px 15px;cursor:pointer}
+.logout{background:#991b1b;color:white}
+.refresh{background:#222;color:white}
+.cards{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin:20px 0}
+.card,.panel{background:white;padding:18px;border-radius:12px}
+.card small{color:#777}
+.card h2{font-size:28px;margin:10px 0}
+.panel{margin-top:16px;overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{text-align:left;padding:12px;border-bottom:1px solid #eee}
+th{color:#777}
+#message{color:#b91c1c;font-size:13px}
+@media(min-width:650px){.cards{grid-template-columns:repeat(4,1fr)}}
+input{padding:10px;border:1px solid #ddd;border-radius:8px}
+.filters{display:flex;gap:10px;align-items:end;flex-wrap:wrap;margin:12px 0}
+.filters label{display:grid;gap:5px;font-size:12px;color:#666}
+.status{display:inline-block;padding:4px 8px;border-radius:20px;background:#eee;font-size:11px}
+.status.late{background:#fee2e2;color:#991b1b}.status.ok{background:#dcfce7;color:#166534}
+.action-link{display:inline-block;margin:2px;padding:6px 8px;border-radius:6px;background:#eee;color:#111;text-decoration:none}
+@media(max-width:600px){main{padding:12px}.panel{padding:12px}th,td{padding:9px;white-space:nowrap}}
+</style>
+</head>
+<body>
+<header>
+<h2>BARAJU</h2>
+<p>ATTENDANCE MANAGEMENT SYSTEM</p>
+</header>
+
+<main>
+<div class="top">
+<div>
+<h2>Admin Dashboard</h2>
+<p id="welcome">Memuat akun...</p>
+</div>
+<button class="logout" id="logout">Logout</button>
+</div>
+
+<div id="message"></div>
+
+<section class="cards">
+<div class="card"><small>Total Karyawan Aktif</small><h2 id="employees">-</h2></div>
+<div class="card"><small>Hadir Hari Ini</small><h2 id="present">-</h2></div>
+<div class="card"><small>Belum Absen</small><h2 id="absent">-</h2></div>
+<div class="card"><small>Sudah Clock Out</small><h2 id="completed">-</h2></div>
+</section>
+
+
+<section class="panel">
+  <h3>+ Tambah Karyawan</h3>
+
+  <form id="employeeForm">
+
+    <label>Nama Lengkap</label>
+    <input
+      id="employeeName"
+      type="text"
+      placeholder="Nama karyawan"
+      required
+    >
+
+    <label>Email Karyawan</label>
+    <input
+      id="employeeEmail"
+      type="email"
+      placeholder="email@baraju.com"
+      required
+    >
+
+    <label>Password Awal</label>
+    <input
+      id="employeePassword"
+      type="password"
+      minlength="12"
+      placeholder="Minimal 12 karakter"
+      autocomplete="new-password"
+      required
+    >
+
+    <button type="submit" id="addEmployee">
+      CREATE EMPLOYEE
+    </button>
+
+    <p id="employeeMessage" role="status"></p>
+
+  </form>
+</section>
+  
+<section class="panel">
+<div class="top">
+<h3>Daftar Karyawan</h3>
+<button class="refresh" id="refresh">Refresh</button>
+</div>
+<table>
+<thead><tr><th>Nama</th><th>Role</th><th>Status</th></tr></thead>
+<tbody id="employeeList">
+<tr><td colspan="3">Memuat data...</td></tr>
+</tbody>
+</table>
+</section>
+
+<section class="panel">
+<div class="top"><h3>Rekap Absensi</h3><button class="refresh" id="exportCsv">Export CSV</button></div>
+<div class="filters">
+<label>Tanggal absensi<input type="date" id="attendanceDate"></label>
+<button class="refresh" id="applyDate">Tampilkan</button>
+<button class="refresh" id="todayDate">Hari Ini</button>
+</div>
+<table>
+<thead><tr><th>Nama</th><th>Tanggal</th><th>Clock In</th><th>Status</th><th>Selfie Masuk</th><th>Lokasi Masuk</th><th>Clock Out</th><th>Selfie Pulang</th><th>Lokasi Pulang</th></tr></thead>
+<tbody id="attendanceList"><tr><td colspan="9">Memuat data...</td></tr></tbody>
+</table>
+<p id="attendanceNote" style="color:#777;font-size:12px"></p>
+</section>
+</main>
+
+<script>
+const SUPABASE_URL = "https://tffojnyhdsqpcvfhgypj.supabase.co";
+const SUPABASE_KEY = "sb_publishable_0jzaXfHLl6wfqSBHPJMoug_YOgQ4DHK";
+const db = supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+
+const $ = id => document.getElementById(id);
+const esc = value => String(value ?? "").replace(/[&<>"']/g, c => ({
+  "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+}[c]));
+
+function time(value){
+  if(!value) return "-";
+  return new Date(value).toLocaleTimeString("id-ID",{hour:"2-digit",minute:"2-digit",timeZone:"Asia/Jakarta"});
+}
+function dateLabel(value){
+  if(!value)return "-";
+  return new Date(value+"T00:00:00+07:00").toLocaleDateString("id-ID",{day:"2-digit",month:"short",year:"numeric",timeZone:"Asia/Jakarta"});
+}
+function mapsLink(lat,lng){
+  if(lat===null||lat===undefined||lng===null||lng===undefined)return "";
+  return "https://www.google.com/maps?q="+encodeURIComponent(lat+","+lng);
+}
+async function selfieLink(path){
+  if(!path)return "";
+  const {data,error}=await db.storage.from("baraju-attendance-selfies").createSignedUrl(path,300);
+  return error?"":(data?.signedUrl||"");
+}
+
+function today(){
+  const parts = new Intl.DateTimeFormat("en-CA",{
+    timeZone:"Asia/Jakarta",year:"numeric",
+    month:"2-digit",day:"2-digit"
+  }).formatToParts(new Date());
+  const v = Object.fromEntries(parts.map(p=>[p.type,p.value]));
+  return `${v.year}-${v.month}-${v.day}`;
+}
+
+async function init(){
+  const {data:{session},error} = await db.auth.getSession();
+  if(error || !session){
+    location.replace("login.html");
+    return;
+  }
+
+  const {data:profile,error:profileError} = await db
+    .from("baraju_profiles")
+    .select("full_name,role,active")
+    .eq("id",session.user.id)
+    .maybeSingle();
+
+  if(profileError || !profile || !profile.active || profile.role!=="admin"){
+    await db.auth.signOut();
+    location.replace("login.html");
+    return;
+  }
+
+  $("welcome").textContent = "Selamat datang, "+profile.full_name;
+  await loadDashboard();
+}
+
+async function loadDashboard(){
+  $("message").textContent="Memuat data...";
+  const selectedDate=$("attendanceDate").value||today();
+  const [profilesResult,attendanceResult]=await Promise.all([
+    db.from("baraju_profiles").select("id,full_name,role,active"),
+    db.from("baraju_attendance").select("employee_id,attendance_date,clock_in_at,clock_in_lat,clock_in_lng,clock_in_selfie,clock_out_at,clock_out_lat,clock_out_lng,clock_out_selfie").eq("attendance_date",selectedDate)
+  ]);
+  if(profilesResult.error||attendanceResult.error){
+    $("message").textContent="Gagal memuat data. "+(profilesResult.error?.message||attendanceResult.error?.message);return;
+  }
+  const profiles=profilesResult.data||[],records=attendanceResult.data||[];
+  const activeEmployees=profiles.filter(p=>p.active&&p.role==="employee");
+  $("employees").textContent=activeEmployees.length;
+  $("present").textContent=records.filter(r=>r.clock_in_at).length;
+  $("absent").textContent=Math.max(0,activeEmployees.length-records.filter(r=>r.clock_in_at).length);
+  $("completed").textContent=records.filter(r=>r.clock_out_at).length;
+  $("employeeList").innerHTML=profiles.map(p=>`<tr><td>${esc(p.full_name)}</td><td>${esc(p.role)}</td><td>${p.active?"Aktif":"Nonaktif"}</td></tr>`).join("")||'<tr><td colspan="3">Belum ada karyawan.</td></tr>';
+  const profileMap=new Map(profiles.map(p=>[p.id,p.full_name]));
+  const rows=await Promise.all(records.map(async r=>{
+    const [inPhoto,outPhoto]=await Promise.all([selfieLink(r.clock_in_selfie),selfieLink(r.clock_out_selfie)]);
+    const inMap=mapsLink(r.clock_in_lat,r.clock_in_lng),outMap=mapsLink(r.clock_out_lat,r.clock_out_lng);
+    const clockInLocal=r.clock_in_at?new Date(r.clock_in_at).toLocaleTimeString("en-GB",{timeZone:"Asia/Jakarta",hour:"2-digit",minute:"2-digit",hour12:false}):"";
+    const late=!!clockInLocal&&clockInLocal>"16:00";
+    return `<tr>
+      <td>${esc(profileMap.get(r.employee_id)||"Karyawan")}</td><td>${esc(dateLabel(r.attendance_date))}</td>
+      <td>${esc(time(r.clock_in_at))}</td><td>${r.clock_in_at?`<span class="status ${late?"late":"ok"}">${late?"Terlambat":"Tepat waktu"}</span>`:"Belum Clock In"}</td>
+      <td>${inPhoto?`<a class="action-link" href="${esc(inPhoto)}" target="_blank" rel="noopener">Lihat foto</a>`:"-"}</td>
+      <td>${inMap?`<a class="action-link" href="${inMap}" target="_blank" rel="noopener">Google Maps</a>`:"-"}</td>
+      <td>${esc(time(r.clock_out_at))}</td><td>${outPhoto?`<a class="action-link" href="${esc(outPhoto)}" target="_blank" rel="noopener">Lihat foto</a>`:"-"}</td>
+      <td>${outMap?`<a class="action-link" href="${outMap}" target="_blank" rel="noopener">Google Maps</a>`:"-"}</td>
+    </tr>`;
+  }));
+  $("attendanceList").innerHTML=rows.join("")||'<tr><td colspan="9">Belum ada absensi pada tanggal ini.</td></tr>';
+  $("attendanceNote").textContent="Foto menggunakan tautan privat sementara (5 menit). Status terlambat dihitung dari jadwal masuk 16:00.";
+  $("message").textContent="";
+  window.currentAttendanceRows=records;
+}
+$("refresh").addEventListener("click",loadDashboard);
+$("attendanceDate").value=today();
+$("applyDate").addEventListener("click",loadDashboard);
+$("todayDate").addEventListener("click",()=>{$("attendanceDate").value=today();loadDashboard();});
+$("exportCsv").addEventListener("click",()=>{
+ const records=window.currentAttendanceRows||[];
+ const profileNames={};
+ document.querySelectorAll("#employeeList tr").forEach(tr=>{});
+ const headers=["Employee ID","Tanggal","Clock In","Latitude Masuk","Longitude Masuk","Clock Out","Latitude Pulang","Longitude Pulang"];
+ const csv=[headers,...records.map(r=>[r.employee_id,r.attendance_date,r.clock_in_at||"",r.clock_in_lat??"",r.clock_in_lng??"",r.clock_out_at||"",r.clock_out_lat??"",r.clock_out_lng??""])]
+  .map(row=>row.map(v=>`"${String(v??"").replace(/"/g,'""')}"`).join(",")).join("\\r\\n");
+ const blob=new Blob(["\\uFEFF"+csv],{type:"text/csv;charset=utf-8;"});
+ const url=URL.createObjectURL(blob),a=document.createElement("a");
+ a.href=url;a.download=`baraju-absensi-${$("attendanceDate").value||today()}.csv`;a.click();URL.revokeObjectURL(url);
+});
+
+$("logout").addEventListener("click",async()=>{
+  $("logout").disabled=true;
+  await db.auth.signOut();
+  location.replace("login.html");
+});
+
+
+// BARAJU EMPLOYEE MANAGEMENT
+
+const employeeForm = document.getElementById("employeeForm");
+
+employeeForm.addEventListener("submit", async (event) => {
+  event.preventDefault();
+
+  const button = document.getElementById("addEmployee");
+  const message = document.getElementById("employeeMessage");
+
+  const full_name =
+    document.getElementById("employeeName").value.trim();
+
+  const email =
+    document.getElementById("employeeEmail").value.trim();
+
+  const password =
+    document.getElementById("employeePassword").value;
+
+  if (password.length < 12) {
+    message.textContent = "Password minimal 12 karakter.";
+    return;
+  }
+
+  button.disabled = true;
+  button.textContent = "CREATING...";
+  message.textContent = "";
+
+  try {
+    const { data, error } = await db.functions.invoke(
+      "create-employee",
+      {
+        body: {
+          full_name,
+          email,
+          password
+        }
+      }
+    );
+
+    if (error) {
+      const details = await error.context?.json?.().catch(() => null);
+      throw new Error(
+        details?.error || error.message || "Gagal membuat karyawan."
+      );
+    }
+
+    if (!data?.success) {
+      throw new Error(data?.error || "Gagal membuat karyawan.");
+    }
+
+    message.style.color = "green";
+    message.textContent = "Karyawan berhasil dibuat!";
+
+    employeeForm.reset();
+
+    await loadDashboard();
+
+  } catch (error) {
+    message.style.color = "#dc2626";
+    message.textContent = error.message;
+
+  } finally {
+    button.disabled = false;
+    button.textContent = "CREATE EMPLOYEE";
+  }
+});
+  
+init();
+</script>
+</body>
+</html>
